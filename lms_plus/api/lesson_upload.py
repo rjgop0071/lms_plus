@@ -7,6 +7,22 @@ import string
 import re
 from frappe import _
 
+from lms_plus.api.permissions import require_course_author
+
+
+def _get_uploaded_file_path(file_url: str) -> str:
+    """
+    Resolve an uploaded file's path via its File record, so a crafted
+    file_url (e.g. containing "../") can't point outside the site's files,
+    and the caller must be allowed to read that File.
+    """
+    file_name = frappe.db.get_value("File", {"file_url": file_url}, "name")
+    if not file_name:
+        frappe.throw(_("Uploaded file not found."))
+    file_doc = frappe.get_doc("File", file_name)
+    file_doc.check_permission("read")
+    return file_doc.get_full_path()
+
 
 def _rand_id(n=10):
     return "".join(random.choices(string.ascii_letters + string.digits, k=n))
@@ -163,18 +179,13 @@ def process_lesson_upload(course: str, file_url: str):
     """
     Reads the uploaded Excel and enqueues lesson creation as a background job.
     """
+    require_course_author(course)
     import openpyxl
 
     if not frappe.db.exists("LMS Course", course):
         frappe.throw(_("Course {0} not found.").format(course))
 
-    site_path = frappe.get_site_path()
-    if file_url.startswith("/files/"):
-        file_path = site_path + "/public" + file_url
-    elif file_url.startswith("/private/files/"):
-        file_path = site_path + file_url
-    else:
-        frappe.throw(_("Invalid file URL."))
+    file_path = _get_uploaded_file_path(file_url)
 
     wb = openpyxl.load_workbook(file_path, data_only=True)
     ws = wb["Lessons"]

@@ -1,46 +1,8 @@
 import frappe
 from frappe import _
-from frappe.utils.data import getdate, nowdate, cstr
-from frappe.query_builder import DocType
+from frappe.utils.data import cstr
 
-
-# ─── Doc event hooks ───────────────────────────────────────────────────────────
-
-def validate_course_dates(doc, method=None):
-    """Hooked into LMS Course.validate — enforces start/end date logic."""
-    start = doc.get("start_date")
-    end   = doc.get("end_date")
-
-    if start and end and getdate(start) > getdate(end):
-        frappe.throw(
-            _("Course start date ({0}) cannot be after end date ({1}).").format(start, end),
-            frappe.ValidationError,
-        )
-
-
-def close_expired_courses():
-    """
-    Scheduled daily: add a custom 'is_expired' flag on courses past their end date.
-    Does NOT modify LMS Course directly — sets a custom field added via fixtures.
-    """
-    Course = DocType("LMS Course")
-    today  = nowdate()
-
-    expired = (
-        frappe.qb.from_(Course)
-        .select(Course.name)
-        .where(Course.end_date < today)
-        .where(Course.is_published == 1)
-        .run(as_dict=True)
-    )
-
-    for row in expired:
-        frappe.db.set_value("LMS Course", row.name, "is_expired", 1)
-
-    if expired:
-        frappe.logger().info(
-            f"LMS Plus: marked {len(expired)} course(s) as expired."
-        )
+from lms_plus.api.permissions import require_course_author, require_lms_admin
 
 
 # ─── GIFT format quiz import ───────────────────────────────────────────────────
@@ -53,6 +15,7 @@ def import_gift_quiz(course: str, gift_text: str, quiz_title: str) -> dict:
     GIFT format example:
         ::Q1:: What is 2+2? {=4 ~3 ~5}
     """
+    require_course_author(course)
     questions = _parse_gift(cstr(gift_text))
     if not questions:
         frappe.throw(_("No valid questions found in the provided GIFT content."))
@@ -141,6 +104,7 @@ def assign_learning_plan(plan: str, users_json: str) -> dict:
 
     users_json: JSON list of user email strings.
     """
+    require_lms_admin()
     users = frappe.parse_json(users_json)
     if not isinstance(users, list) or not users:
         frappe.throw(_("Provide a non-empty list of users."))

@@ -1,8 +1,24 @@
 import frappe
 from frappe import _
 from frappe.query_builder import DocType
-from frappe.query_builder.functions import Count, Max
+from frappe.query_builder import Case
+from frappe.query_builder.functions import Count, Max, Sum
 from frappe.utils.data import getdate
+
+from lms_plus.api.permissions import get_visible_members, require_can_view_user
+
+
+def _scope(query, member_column):
+    """
+    Limit a report query to the learners the current user may see.
+    Returns None when the user may see nobody (caller returns []).
+    """
+    visible = get_visible_members()
+    if visible is None:
+        return query
+    if not visible:
+        return None
+    return query.where(member_column.isin(sorted(visible)))
 
 
 # ─── 1. User learning summary (all users) ────────────────────────────────────
@@ -16,23 +32,23 @@ def user_learning_summary() -> list[dict]:
     Enrollment = DocType("LMS Enrollment")
     User       = DocType("User")
 
-    rows = (
+    query = (
         frappe.qb.from_(Enrollment)
         .left_join(User).on(User.name == Enrollment.member)
         .select(
             Enrollment.member.as_("user"),
             User.full_name,
             Count(Enrollment.name).as_("total_enrollments"),
-            Count(
-                frappe.qb.terms.ValueWrapper(1)
-            ).filter(Enrollment.progress == 100).as_("completed"),
+            # SUM(CASE ...) rather than COUNT(...) FILTER (WHERE ...),
+            # which MariaDB doesn't support.
+            Sum(Case().when(Enrollment.progress == 100, 1).else_(0)).as_("completed"),
         )
         .groupby(Enrollment.member, User.full_name)
         .orderby(User.full_name)
-        .run(as_dict=True)
     )
 
-    return rows
+    query = _scope(query, Enrollment.member)
+    return query.run(as_dict=True) if query is not None else []
 
 
 # ─── 2. Individual user report ─────────────────────────────────────────────────
@@ -43,6 +59,8 @@ def user_report(user: str) -> dict:
     Full learning profile for a single user:
     enrollments, progress per course, badges earned.
     """
+    require_can_view_user(user)
+
     Enrollment = DocType("LMS Enrollment")
 
     enrollments = (
@@ -100,7 +118,8 @@ def user_login_report(from_date: str = None, to_date: str = None) -> list[dict]:
     if to_date:
         query = query.where(Log.creation <= getdate(to_date))
 
-    return query.run(as_dict=True)
+    query = _scope(query, Log.user)
+    return query.run(as_dict=True) if query is not None else []
 
 
 # ─── 4. Course completion report ─────────────────────────────────────────────
@@ -131,7 +150,8 @@ def course_completion_report(course: str = None) -> list[dict]:
     if course:
         query = query.where(Enrollment.course == course)
 
-    return query.run(as_dict=True)
+    query = _scope(query, Enrollment.member)
+    return query.run(as_dict=True) if query is not None else []
 
 
 # ─── 5. User progress overview ────────────────────────────────────────────────
@@ -166,7 +186,8 @@ def user_progress_overview(cohort: str = None) -> list[dict]:
         )
         query = query.where(Enrollment.member.isin(members_in_cohort))
 
-    return query.run(as_dict=True)
+    query = _scope(query, Enrollment.member)
+    return query.run(as_dict=True) if query is not None else []
 
 
 # ─── 6. Attendance report ─────────────────────────────────────────────────────
@@ -204,4 +225,5 @@ def attendance_report(course: str = None, user: str = None,
     if to_date:
         query = query.where(Attendance.session_date <= getdate(to_date))
 
-    return query.run(as_dict=True)
+    query = _scope(query, Attendance.user)
+    return query.run(as_dict=True) if query is not None else []

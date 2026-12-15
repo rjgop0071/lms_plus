@@ -1,6 +1,8 @@
 import frappe
 from frappe import _
 
+from lms_plus.api.permissions import require_lms_admin
+
 
 def after_enrollment(doc, method=None):
     """Doc event: fires after LMS Enrollment is created."""
@@ -39,6 +41,7 @@ def _create_badge(user, badge_type, title, course=None):
 @frappe.whitelist()
 def enroll_user(user: str, course: str) -> dict:
     """Enroll a single user in a course."""
+    require_lms_admin()
     _validate_course_open(course)
 
     if frappe.db.exists("LMS Enrollment", {"member": user, "course": course}):
@@ -55,6 +58,7 @@ def enroll_user(user: str, course: str) -> dict:
 @frappe.whitelist()
 def unenroll_user(user: str, course: str) -> dict:
     """Delete a single user's enrollment."""
+    require_lms_admin()
     name = frappe.db.get_value(
         "LMS Enrollment", {"member": user, "course": course}, "name"
     )
@@ -71,6 +75,7 @@ def unenroll_user(user: str, course: str) -> dict:
 @frappe.whitelist()
 def enroll_cohort(cohort: str, course: str) -> dict:
     """Enqueue bulk enrollment for all members of a cohort."""
+    require_lms_admin()
     _validate_cohort_exists(cohort)
     _validate_course_open(course)
 
@@ -89,6 +94,7 @@ def enroll_cohort(cohort: str, course: str) -> dict:
 @frappe.whitelist()
 def unenroll_cohort(cohort: str, course: str) -> dict:
     """Enqueue bulk unenrollment for all members of a cohort."""
+    require_lms_admin()
     _validate_cohort_exists(cohort)
 
     frappe.enqueue(
@@ -112,6 +118,7 @@ def bulk_enroll(enrollments_json: str) -> dict:
 
     Each item: {"user": "jane@example.com", "course": "COURSE-001"}
     """
+    require_lms_admin()
     enrollments = frappe.parse_json(enrollments_json)
     if not isinstance(enrollments, list) or not enrollments:
         frappe.throw(_("Provide a non-empty list of enrollment records."))
@@ -130,6 +137,7 @@ def bulk_enroll(enrollments_json: str) -> dict:
 @frappe.whitelist()
 def bulk_unenroll(enrollments_json: str) -> dict:
     """Enqueue bulk unenrollment from a JSON list (same shape as bulk_enroll)."""
+    require_lms_admin()
     enrollments = frappe.parse_json(enrollments_json)
 
     frappe.enqueue(

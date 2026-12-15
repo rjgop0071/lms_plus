@@ -271,10 +271,9 @@ window._lmsPlusLoaded = true;
             doctype: "User",
             filters: JSON.stringify([
                 ["enabled", "=", 1],
-                ["user_type", "=", "System User"],
             ]),
             fields: JSON.stringify(["name", "full_name"]),
-            limit_page_length: 500,
+            limit_page_length: 0,  // 0 = all rows; a cap would silently drop learners
         }).then(function (r) {
             var users = (r.message || []).filter(function (u) {
                 return u.name !== "Administrator" && u.name !== "Guest";
@@ -304,7 +303,7 @@ window._lmsPlusLoaded = true;
             doctype: "LMS Enrollment",
             filters: JSON.stringify([["course", "=", course]]),
             fields: JSON.stringify(["member", "member_name"]),
-            limit_page_length: 500,
+            limit_page_length: 0,  // 0 = all rows; a cap would silently drop learners
         }).then(function (r) {
             var members = (r.message || []).map(function (e) {
                 return { name: e.member, full_name: e.member_name || e.member };
@@ -361,16 +360,15 @@ window._lmsPlusLoaded = true;
                 doctype: "User",
                 filters: JSON.stringify([
                     ["enabled", "=", 1],
-                    ["user_type", "=", "System User"],
                 ]),
                 fields: JSON.stringify(["name", "full_name"]),
-                limit_page_length: 500,
+                limit_page_length: 0,  // 0 = all rows; a cap would silently drop learners
             }),
             apiPost("frappe.client.get_list", {
                 doctype: "LMS Batch Enrollment",
                 filters: JSON.stringify([["batch", "=", batch]]),
                 fields: JSON.stringify(["member"]),
-                limit_page_length: 500,
+                limit_page_length: 0,  // 0 = all rows; a cap would silently drop learners
             })
         ]).then(function (results) {
             var allUsers = (results[0].message || []).filter(function (u) {
@@ -409,7 +407,7 @@ window._lmsPlusLoaded = true;
             doctype: "LMS Batch Enrollment",
             filters: JSON.stringify([["batch", "=", batch]]),
             fields: JSON.stringify(["member", "member_name"]),
-            limit_page_length: 500,
+            limit_page_length: 0,  // 0 = all rows; a cap would silently drop learners
         }).then(function (r) {
             var members = (r.message || []).map(function (e) {
                 return { name: e.member, full_name: e.member_name || e.member };

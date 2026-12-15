@@ -2,6 +2,8 @@ import frappe
 from frappe import _
 from frappe.utils.data import cstr
 
+from lms_plus.api.permissions import require_lms_admin
+
 
 def after_user_created(doc, method=None):
     """Doc event: fires after a new User is inserted."""
@@ -47,6 +49,9 @@ def create_user(first_name: str, last_name: str, email: str, role: str = "LMS Le
     Create a single LMS user and assign the given role.
     Sends a welcome email automatically via Frappe's user creation flow.
     """
+    require_lms_admin()
+    _validate_assignable_role(role)
+
     if frappe.db.exists("User", email):
         frappe.throw(_("A user with email {0} already exists.").format(email))
 
@@ -59,6 +64,20 @@ def create_user(first_name: str, last_name: str, email: str, role: str = "LMS Le
     user.insert(ignore_permissions=False)
 
     return {"user": user.name, "status": "created"}
+
+
+# Roles create_user may hand out. Admin-level LMS roles need a System Manager,
+# so an LMS Manager cannot create other admins (or System Managers) via this API.
+ASSIGNABLE_ROLES = {"LMS Student", "LMS Learner", "Team Manager", "Course Creator", "Batch Evaluator"}
+ADMIN_ASSIGNABLE_ROLES = {"LMS Manager", "Moderator"}
+
+
+def _validate_assignable_role(role: str):
+    if role in ASSIGNABLE_ROLES:
+        return
+    if role in ADMIN_ASSIGNABLE_ROLES and "System Manager" in frappe.get_roles():
+        return
+    frappe.throw(_("You cannot assign the role {0} here.").format(role), frappe.PermissionError)
 
 
 # ─── Bulk user upload ──────────────────────────────────────────────────────────
@@ -74,6 +93,7 @@ def bulk_create_users(users_json: str) -> dict:
     Example payload:
         [{"first_name": "Jane", "last_name": "Doe", "email": "jane@example.com"}]
     """
+    require_lms_admin()
     users = frappe.parse_json(users_json)
     if not isinstance(users, list) or not users:
         frappe.throw(_("Provide a non-empty list of users."))
@@ -121,6 +141,7 @@ def deactivate_user(user: str) -> dict:
     """
     Mark a user as inactive. All their data (enrollments, progress) is retained.
     """
+    require_lms_admin()
     if not frappe.db.exists("User", user):
         frappe.throw(_("User {0} not found.").format(user))
 

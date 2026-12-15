@@ -2,6 +2,8 @@ import frappe
 from frappe import _
 from frappe.utils.data import flt
 
+from lms_plus.api.permissions import require_can_view_user
+
 
 @frappe.whitelist(allow_guest=False)
 def get_learner_profile(user_email=None):
@@ -10,6 +12,7 @@ def get_learner_profile(user_email=None):
     """
     if not user_email:
         user_email = frappe.session.user
+    require_can_view_user(user_email)
 
     user = frappe.db.get_value(
         "User",

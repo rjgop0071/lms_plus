@@ -27,9 +27,6 @@ doc_events = {
         "after_insert": "lms_plus.api.batch.after_batch_enrollment",
         "on_trash":     "lms_plus.api.batch.on_batch_enrollment_trash",
     },
-    "LMS Course": {
-        "validate": "lms_plus.api.course.validate_course_dates",
-    },
     "LMS Enrollment": {
         "after_insert": "lms_plus.api.enrollment.after_enrollment",
         "on_trash":     "lms_plus.api.enrollment.after_unenrollment",
@@ -44,7 +41,6 @@ doc_events = {
 
 scheduler_events = {
     "daily": [
-        "lms_plus.api.course.close_expired_courses",
         "lms_plus.api.notifications.send_daily_reminders",
     ],
 }
@@ -66,10 +62,5 @@ doctype_js = {
     "LMS Batch": "public/js/lms_batch.js",
 }
 
-fixtures = [
-    "Custom Field",
-    "Property Setter",
-    "Notification",
-    {"dt": "Role", "filters": [["role_name", "in", ["LMS Manager", "Team Manager", "LMS Learner"]]]},
-    {"dt": "Custom DocPerm", "filters": [["role", "=", "LMS Manager"]]},
-]
+# No fixtures: custom fields, property setters, roles and LMS Manager
+# permissions are all created in code by setup.after_install/after_migrate.

@@ -1,6 +1,8 @@
 import frappe
 from frappe import _
 
+from lms_plus.api.permissions import require_lms_admin
+
 
 def after_batch_enrollment(doc, method=None):
     """
@@ -115,6 +117,7 @@ def bulk_add_students(batch: str, members_json: str):
     Accepts batch name and a JSON list of member email strings.
     Runs as a background job so the screen never freezes.
     """
+    require_lms_admin()
     members = frappe.parse_json(members_json)
 
     if not isinstance(members, list) or not members:
@@ -209,6 +212,7 @@ def get_batch_students(batch: str):
     along with their course progress for that batch.
     Used by the Add Students dialog to show who is already enrolled.
     """
+    require_lms_admin()
     if not frappe.db.exists("LMS Batch", batch):
         frappe.throw(_("Batch {0} not found.").format(batch))
 
@@ -226,6 +230,7 @@ def bulk_enroll_in_course(course: str, members_json: str):
     Whitelisted API — enroll multiple students directly into a course.
     Called from the LMS portal course dashboard page.
     """
+    require_lms_admin()
     members = frappe.parse_json(members_json)
 
     if not isinstance(members, list) or not members:
@@ -313,6 +318,7 @@ def bulk_remove_students(batch: str, members_json: str):
     The on_trash hook on LMS Batch Enrollment deletes their course
     enrollments automatically (Option A — progress deleted).
     """
+    require_lms_admin()
     members = frappe.parse_json(members_json)
 
     if not isinstance(members, list) or not members:
@@ -369,6 +375,7 @@ def bulk_remove_from_course(course: str, members_json: str):
     Whitelisted API — unenroll multiple students from a course directly.
     Deletes their LMS Enrollment records. Progress is lost (Option A).
     """
+    require_lms_admin()
     members = frappe.parse_json(members_json)
 
     if not isinstance(members, list) or not members:

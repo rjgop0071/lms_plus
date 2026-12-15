@@ -3,6 +3,7 @@ import os
 
 
 def after_install():
+    create_roles()
     create_custom_fields()
     create_property_setters()
     create_role_permissions()
@@ -11,6 +12,7 @@ def after_install():
 
 
 def after_migrate():
+    create_roles()
     create_custom_fields()
     create_property_setters()
     create_role_permissions()
@@ -94,6 +96,20 @@ def get_context():
             title="LMS Plus: template sync failed",
             message=frappe.get_traceback(),
         )
+
+
+# role -> desk access. Learners use the /lms portal only.
+LMS_PLUS_ROLES = {"LMS Manager": 1, "Team Manager": 1, "LMS Learner": 0}
+
+
+def create_roles():
+    """Create the lms_plus roles if missing. Existing roles are left as they are."""
+    for role, desk_access in LMS_PLUS_ROLES.items():
+        if not frappe.db.exists("Role", role):
+            frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": desk_access}).insert(
+                ignore_permissions=True
+            )
+    frappe.db.commit()
 
 
 def create_custom_fields():

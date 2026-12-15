@@ -16,6 +16,10 @@
     <p><strong>Phone:</strong> {{ support_phone }}</p>
     {% endif %}
 
+    {% if not support_email and not support_phone %}
+    <p class="text-muted">Contact details haven't been set up yet.</p>
+    {% endif %}
+
     <hr>
     <p>You can also visit our <a href="/lms-plus/faq">FAQ page</a>
        or raise a support ticket via the Helpdesk.</p>
