@@ -48,6 +48,8 @@ scheduler_events = {
 website_route_rules = [
     {"from_route": "/lms-plus/faq",     "to_route": "faq"},
     {"from_route": "/lms-plus/contact", "to_route": "contact"},
+    # SCORM player. Must not contain "scorm/" (core LMS's SCORMRenderer claims those paths).
+    {"from_route": "/lms-plus/player/<chapter>", "to_route": "scorm_player"},
 ]
 
 web_include_css = ["assets/lms_plus/css/lms_plus.css"]

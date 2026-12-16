@@ -1559,6 +1559,20 @@ window._lmsPlusLoaded = true;
     }
 
     // ════════════════════════════════════════════════════════════════════════
+    // SCORM — send SCORM chapters to the lms_plus player (full tracking)
+    // ════════════════════════════════════════════════════════════════════════
+
+    // Core LMS routes lessons as /learn/<chapter>-<lesson> (e.g. 1-2) and SCORM
+    // chapters as /learn/<chapter docname>. Anything that isn't N-N is SCORM.
+    function redirectScormChapter(path) {
+        var m = path.match(/\/lms\/courses\/[^\/]+\/learn\/([^\/?#]+)\/?$/);
+        if (!m || /^\d+-\d+$/.test(m[1])) return false;
+        // replace(), so Back returns to the course page rather than bouncing here again.
+        window.location.replace("/lms-plus/player/" + encodeURIComponent(decodeURIComponent(m[1])));
+        return true;
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
     // ROUTE DETECTION
     // ════════════════════════════════════════════════════════════════════════
 
@@ -1568,7 +1582,9 @@ window._lmsPlusLoaded = true;
         clearProfileWidgets();
         _profileCache = null;
 
-        if (path.includes("/learn/")) {
+        if (redirectScormChapter(path)) {
+            return;
+        } else if (path.includes("/learn/")) {
             setTimeout(initSequentialAccess, 500);
 
         } else if (path === "/lms" || path === "/lms/") {

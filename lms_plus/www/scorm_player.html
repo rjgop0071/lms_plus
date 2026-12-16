@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{{ launch.chapter_title | e }} · {{ launch.course_title | e }}</title>
+	<link rel="stylesheet" href="/assets/lms_plus/css/scorm_player.css">
+</head>
+<body>
+	<div id="lms-plus-player"
+		data-launch="{{ launch_json | e }}"
+		data-csrf="{{ csrf_token | e }}">
+		<header class="lpp-header">
+			<a class="lpp-back" href="/lms/courses/{{ launch.course | urlencode }}">&larr; {{ launch.course_title | e }}</a>
+			<h1 class="lpp-title">{{ launch.chapter_title | e }}</h1>
+			<span class="lpp-status" id="lpp-status" role="status" aria-live="polite"></span>
+		</header>
+		<div class="lpp-body">
+			<nav class="lpp-toc" id="lpp-toc" aria-label="Modules" hidden></nav>
+			<main class="lpp-stage">
+				{% if not launch.tracked %}
+				<div class="lpp-banner">Preview mode — your progress isn't recorded because you aren't enrolled in this course.</div>
+				{% endif %}
+				<iframe id="lpp-frame" title="{{ launch.chapter_title | e }}" allow="fullscreen; autoplay; clipboard-write"></iframe>
+			</main>
+		</div>
+	</div>
+	{% if launch.version == "2004" %}
+	<script src="/assets/lms_plus/js/vendor/scorm-again/scorm2004.min.js"></script>
+	{% else %}
+	<script src="/assets/lms_plus/js/vendor/scorm-again/scorm12.min.js"></script>
+	{% endif %}
+	<script src="/assets/lms_plus/js/scorm_player.js"></script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+{
+ "doctype": "DocType",
+ "name": "LMS Plus SCORM Attempt",
+ "module": "LMS Plus",
+ "custom": 0,
+ "istable": 0,
+ "editable_grid": 0,
+ "track_changes": 0,
+ "autoname": "hash",
+ "engine": "InnoDB",
+ "naming_rule": "Random",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "title_field": "sco_title",
+ "description": "One row per learner, SCO and attempt. Written only by the lms_plus SCORM player API.",
+ "field_order": [
+  "member",
+  "member_name",
+  "course",
+  "chapter",
+  "lesson",
+  "column_break_ids",
+  "sco_id",
+  "sco_title",
+  "attempt",
+  "scorm_version",
+  "section_status",
+  "is_complete",
+  "completion_status",
+  "success_status",
+  "lesson_status",
+  "column_break_score",
+  "score_raw",
+  "score_min",
+  "score_max",
+  "score_scaled",
+  "section_time",
+  "total_time_seconds",
+  "prior_sessions_seconds",
+  "session_seconds",
+  "session_id",
+  "session_count",
+  "column_break_time",
+  "started_on",
+  "last_accessed_on",
+  "completed_on",
+  "section_runtime",
+  "location",
+  "exit_value",
+  "terminated",
+  "cmi_data"
+ ],
+ "fields": [
+  {
+   "fieldname": "member",
+   "fieldtype": "Link",
+   "label": "Member",
+   "options": "User",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "member_name",
+   "fieldtype": "Data",
+   "label": "Member Name",
+   "fetch_from": "member.full_name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "course",
+   "fieldtype": "Link",
+   "label": "Course",
+   "options": "LMS Course",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "chapter",
+   "fieldtype": "Link",
+   "label": "Chapter",
+   "options": "Course Chapter",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "lesson",
+   "fieldtype": "Link",
+   "label": "Lesson",
+   "options": "Course Lesson"
+  },
+  {
+   "fieldname": "column_break_ids",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "sco_id",
+   "fieldtype": "Data",
+   "label": "SCO Identifier",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sco_title",
+   "fieldtype": "Data",
+   "label": "SCO Title",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "attempt",
+   "fieldtype": "Int",
+   "label": "Attempt",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "scorm_version",
+   "fieldtype": "Select",
+   "label": "SCORM Version",
+   "options": "1.2\n2004"
+  },
+  {
+   "fieldname": "section_status",
+   "fieldtype": "Section Break",
+   "label": "Result"
+  },
+  {
+   "fieldname": "is_complete",
+   "fieldtype": "Check",
+   "label": "Counts as Complete",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "completion_status",
+   "fieldtype": "Data",
+   "label": "Completion Status",
+   "read_only": 1
+  },
+  {
+   "fieldname": "success_status",
+   "fieldtype": "Data",
+   "label": "Success Status",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lesson_status",
+   "fieldtype": "Data",
+   "label": "Lesson Status (SCORM 1.2)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_score",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "score_raw",
+   "fieldtype": "Float",
+   "label": "Score",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "score_min",
+   "fieldtype": "Float",
+   "label": "Score Min",
+   "read_only": 1
+  },
+  {
+   "fieldname": "score_max",
+   "fieldtype": "Float",
+   "label": "Score Max",
+   "read_only": 1
+  },
+  {
+   "fieldname": "score_scaled",
+   "fieldtype": "Float",
+   "label": "Scaled Score",
+   "read_only": 1,
+   "precision": "4"
+  },
+  {
+   "fieldname": "section_time",
+   "fieldtype": "Section Break",
+   "label": "Time"
+  },
+  {
+   "fieldname": "total_time_seconds",
+   "fieldtype": "Float",
+   "label": "Total Time (seconds)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "prior_sessions_seconds",
+   "fieldtype": "Float",
+   "label": "Earlier Sessions (seconds)",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "session_seconds",
+   "fieldtype": "Float",
+   "label": "Current Session (seconds)",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "session_id",
+   "fieldtype": "Data",
+   "label": "Current Session ID",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "session_count",
+   "fieldtype": "Int",
+   "label": "Sessions",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_time",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "started_on",
+   "fieldtype": "Datetime",
+   "label": "Started On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_accessed_on",
+   "fieldtype": "Datetime",
+   "label": "Last Accessed On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "completed_on",
+   "fieldtype": "Datetime",
+   "label": "Completed On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_runtime",
+   "fieldtype": "Section Break",
+   "label": "Run-time Data",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Small Text",
+   "label": "Bookmark (Location)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "exit_value",
+   "fieldtype": "Data",
+   "label": "Exit",
+   "read_only": 1
+  },
+  {
+   "fieldname": "terminated",
+   "fieldtype": "Check",
+   "label": "Session Terminated",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cmi_data",
+   "fieldtype": "Long Text",
+   "label": "CMI Data (JSON)",
+   "read_only": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "delete": 1
+  },
+  {
+   "role": "LMS Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "delete": 1
+  },
+  {
+   "role": "Moderator",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "delete": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "states": [],
+ "links": [],
+ "actions": []
+}
